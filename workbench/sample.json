@@ -1,0 +1,75 @@
+{
+  "as_of": "2026-12-14",
+  "members": [
+    {
+      "id": "A103",
+      "start": "2026-11-01",
+      "end": "2027-01-31",
+      "pence": 6000,
+      "instalments": 3,
+      "combine_first": true
+    },
+    {
+      "id": "A204",
+      "start": "2026-12-01",
+      "end": "2027-11-30",
+      "pence": 7500
+    },
+    {
+      "id": "A215",
+      "start": "2026-11-01",
+      "end": "2027-01-15",
+      "pence": 4600
+    }
+  ],
+  "events": [
+    {
+      "event_id": "p1",
+      "instalment": "A103/1",
+      "pence": 2000,
+      "kind": "paid",
+      "transaction": "p1",
+      "date": "2026-12-01"
+    },
+    {
+      "event_id": "p2",
+      "instalment": "A103/2",
+      "pence": 2000,
+      "kind": "paid",
+      "transaction": "p2",
+      "date": "2026-12-01"
+    },
+    {
+      "event_id": "p2",
+      "instalment": "A103/2",
+      "pence": 2000,
+      "kind": "paid",
+      "transaction": "p2",
+      "date": "2026-12-01"
+    },
+    {
+      "event_id": "p3",
+      "instalment": "A204/1",
+      "pence": 7500,
+      "kind": "failed",
+      "transaction": "p3",
+      "date": "2026-12-01"
+    },
+    {
+      "event_id": "p4",
+      "instalment": "A215/1",
+      "pence": 4600,
+      "kind": "paid",
+      "transaction": "p4",
+      "date": "2026-12-01"
+    },
+    {
+      "event_id": "p5",
+      "instalment": "A215/1",
+      "pence": 1000,
+      "kind": "refund",
+      "transaction": "p5",
+      "date": "2026-12-01"
+    }
+  ]
+}

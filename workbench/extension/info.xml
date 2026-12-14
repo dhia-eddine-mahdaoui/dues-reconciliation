@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<extension key="org.dhia.duesledger" type="module">
+ <file>duesledger</file><name>Dues Ledger</name>
+ <description>Read-only membership schedule export for contribution review.</description>
+ <license>AGPL-3.0</license>
+ <maintainer><author>Dhia Eddine Mahdaoui</author></maintainer>
+ <releaseDate>2026-12-14</releaseDate><version>1.0.0</version><develStage>alpha</develStage>
+ <compatibility><ver>6.21</ver></compatibility>
+</extension>

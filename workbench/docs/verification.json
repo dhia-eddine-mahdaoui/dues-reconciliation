@@ -1,0 +1,16 @@
+{
+  "source": "CiviCRM standalone 6.21.2 with MariaDB 11. Test membership created through API4, exported through Duesledger.export. GBP fee assumption. Provider events simulated.",
+  "members": 1,
+  "before": {
+    "Outstanding": "\u00a340.00",
+    "Replays excluded": 0,
+    "Renewals in 90 days": 0,
+    "Renewal value": "\u00a30.00"
+  },
+  "after": {
+    "Outstanding": "\u00a30.00",
+    "Replays excluded": 1,
+    "Renewals in 90 days": 0,
+    "Renewal value": "\u00a30.00"
+  }
+}
