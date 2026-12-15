@@ -49,6 +49,14 @@ def reconcile(data):
     events = defaultdict(list)
     seen = {}
     payments = {}
+    linked_refunds = {}
+    recorded = data.get("recorded") if data.get("recorded") is not None else {}
+    if not isinstance(recorded, dict) or any(
+        type(v) is not int or v < 0 for v in recorded.values()
+    ):
+        raise ValueError(
+            "Recorded totals must be nonnegative integer pence by instalment"
+        )
     balance = 0
     repeated = 0
     renewals = []
@@ -75,6 +83,20 @@ def reconcile(data):
             raise ValueError("Events after statement date")
         if event["kind"] in ("paid", "refund"):
             payment = (event["kind"], event["transaction"])
+            if (
+                not isinstance(event["transaction"], str)
+                or not event["transaction"].strip()
+            ):
+                raise ValueError("Missing payment reference")
+            if event["kind"] == "refund":
+                against = event.get("against")
+                if "against" in event and (
+                    not isinstance(against, str) or not against.strip()
+                ):
+                    raise ValueError("Invalid original receipt reference")
+                if payment in linked_refunds and linked_refunds[payment] != against:
+                    raise ValueError("Conflicting original receipt")
+                linked_refunds[payment] = against
             if payment in payments:
                 if payments[payment] != [key, event["pence"]]:
                     raise ValueError("Conflicting provider reference")
@@ -82,6 +104,15 @@ def reconcile(data):
                 continue
             payments[payment] = [key, event["pence"]]
         events[key].append(event)
+    returned = defaultdict(int)
+    for refund, against in linked_refunds.items():
+        if against is None:
+            continue
+        key, value = payments[refund]
+        original = payments.get(("paid", against))
+        returned[against] += value
+        if not original or original[0] != key or returned[against] > original[1]:
+            raise ValueError("Refund exceeds or does not match the original receipt")
     for m in data["members"]:
         end = day(m["end"])
         if 0 <= (end - today).days <= 90:
@@ -124,9 +155,18 @@ def reconcile(data):
                 if state not in ("Settled", "Upcoming")
                 else "None"
             )
+            difference = net - recorded[key] if key in recorded else None
+            if difference:
+                action = f"Compare CRM £{recorded[key] / 100:.2f} with provider £{net / 100:.2f} (difference £{difference / 100:+.2f})"
+                state = "Ledger difference"
+            elif state == "Settled" and any(e["kind"] == "failed" for e in ledger):
+                action = "Verify that no collection retry is pending"
+                state = "Recovered"
             rows.append(
                 dict(
                     id=key,
+                    recorded=recorded.get(key),
+                    difference=difference,
                     subject="Membership " + key,
                     finding=state,
                     issue=action != "None",
@@ -138,6 +178,8 @@ def reconcile(data):
                     net=net,
                 )
             )
+    if set(recorded) - due_ids:
+        raise ValueError("Unknown recorded instalment")
     for key, ledger in events.items():
         rows.append(
             dict(
@@ -171,7 +213,11 @@ def process(data, out):
 
 
 def inspect_data(
-    members: list[dict], events: list[dict], as_of: str, grace: int = 5
+    members: list[dict],
+    events: list[dict],
+    as_of: str,
+    grace: int = 5,
+    recorded: dict | None = None,
 ) -> dict:
     """Project membership instalments and detect payment discrepancies without changing access."""
     return reconcile(locals())

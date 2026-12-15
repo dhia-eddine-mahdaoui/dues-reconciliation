@@ -4,6 +4,11 @@ export function fields(root, d, change) {
     let m = JSON.parse(text);
     d.members = Array.isArray(m) ? m : m.values;
     d.events = [];
+    delete d.recorded;
+    change();
+  });
+  input(root, "Recorded totals · optional JSON", "file", "", (text) => {
+    d.recorded = JSON.parse(text);
     change();
   });
   input(root, "Payment events", "file", "", (text) => {

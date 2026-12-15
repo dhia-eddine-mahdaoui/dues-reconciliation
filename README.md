@@ -8,6 +8,12 @@ Membership teams can export dated records from CiviCRM, model collection schedul
 
 [Mobile view](workbench/docs/mobile.png) · [Integration results](workbench/docs/verification.json) · [Example input](workbench/sample.json) · [Workflow tests](workbench/test_flow.py)
 
+## Cross-check the CRM balance
+
+After importing memberships, optionally supply recorded totals as a JSON object keyed by instalment, for example `{"A103/1": 2000}` in GBP pence. Differences surface in the same account view. A newer processed statement with overlapping recorded totals and the same or later statement date blocks stale acceptance for those items. Use one organisation per workspace.
+
+For refunds, supply `against` with the original receipt transaction ID. The ledger validates linked refunds after removing replays, including out-of-order events. It rejects over-refunds and mismatched instalments. Historical unlinked refunds retain their old behaviour. Recovered collections prompt a check for a pending retry. No payment or membership is changed.
+
 ## Start locally
 
 Use Python 3.12 on Linux. The API and worker share a local SQLite database. Use a fresh, private workspace for each installation.

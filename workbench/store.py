@@ -215,6 +215,23 @@ def decide(k, who, revision, action, item="", note=""):
         r = get(db, k)
         if r["revision"] != revision:
             raise ValueError("Revision conflict. Reload before saving.")
+        if action in ("approve", "accept"):
+            source = json.loads(r["source"])
+            keys = set(source.get("recorded") or {})
+            if action == "accept":
+                keys.intersection_update([item])
+            if keys:
+                for other in db.execute(
+                    "select source from runs where rowid>(select rowid from runs where id=?) and state in ('approved','review')",
+                    (k,),
+                ):
+                    snapshot = json.loads(other[0])
+                    if snapshot["as_of"] >= source["as_of"] and keys.intersection(
+                        snapshot.get("recorded") or {}
+                    ):
+                        raise ValueError(
+                            "Superseded CRM totals. Review the newer statement."
+                        )
         if action == "reopen":
             if r["state"] != "approved":
                 raise ValueError("Only approved snapshots can be reopened")
