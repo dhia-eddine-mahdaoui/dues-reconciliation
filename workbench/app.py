@@ -258,20 +258,26 @@ def worker():
 
 def mcp():
     from mcp.server.fastmcp import FastMCP
+    from mcp.types import ToolAnnotations
+
+    # Every tool only reads saved runs or analyses the input it is given.
+    READ = ToolAnnotations(
+        readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False
+    )
 
     server = FastMCP(NAME)
 
-    @server.tool()
+    @server.tool(annotations=READ)
     def history() -> list:
         """List recent runs in this local workspace, newest first."""
         return store.listing()
 
-    @server.tool()
+    @server.tool(annotations=READ)
     def example() -> dict:
         """Read the synthetic input schema and a complete example."""
         return SAMPLE
 
-    @server.tool()
+    @server.tool(annotations=READ)
     def findings(
         run_id: str, issues_only: bool = True, offset: int = 0, limit: int = 25
     ) -> dict:
@@ -285,12 +291,12 @@ def mcp():
             }
         return data
 
-    @server.tool()
+    @server.tool(annotations=READ)
     def compare_runs(current: str, previous: str) -> dict:
         """Compare two completed runs by stable row identifiers."""
         return comparison(current, previous)
 
-    server.tool()(inspect_data)
+    server.tool(annotations=READ)(inspect_data)
     server.run()
 
 
